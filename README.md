@@ -47,6 +47,12 @@ You can find more detailed documentation on the [official website](https://yanme
 
 # Changelog
 
+## 2.3.2
+
+*Security*
+
+* `ymfo_is_option_exists` function query security.
+
 ## 2.3.0
 
 *Added*

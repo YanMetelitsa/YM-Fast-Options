@@ -3,10 +3,9 @@
 /*
  * Plugin Name:       YM Fast Options
  * Description:       Create custom options for your WordPress site with just a few lines of code.
- * Version:           2.3.1
+ * Version:           2.3.2
  * Requires PHP:      7.4
  * Requires at least: 4.6
- * Tested up to:      7.1
  * Author:            Yan Metelitsa
  * Author URI:        https://yanmet.com/
  * License:           GPLv3
@@ -136,9 +135,9 @@ function ymfo_get_option ( string $page, string $option, mixed $default_value = 
  * @return bool True if option exists.
  */
 function ymfo_is_option_exists ( string $page, string $option ) : bool {
-	$page_data = YMFO::$pages[ $page ];
+	$page_data = YMFO::$pages[ $page ] ?? null;
 
-	if ( ! isset( $page_data ) ) {
+	if ( empty( $page_data ) ) {
 		return false;
 	}
 
@@ -146,12 +145,14 @@ function ymfo_is_option_exists ( string $page, string $option ) : bool {
 
 	$in_network = $page_data->page_args[ 'in_network' ];
 
-	$table  = $in_network ? $wpdb->sitemeta : $wpdb->options;
-	$column = $in_network ? 'meta_key' : 'option_name';
+	$table  = esc_sql( $in_network ? $wpdb->sitemeta : $wpdb->options );
+	$column = esc_sql( $in_network ? 'meta_key' : 'option_name' );
 	
-	return boolval( $wpdb->query( // phpcs:ignore
+	// phpcs:disable -- Trusted table and columns names below.
+	return boolval( $wpdb->query(
 		$wpdb->prepare( "SELECT * FROM {$table} WHERE {$column} = %s LIMIT 1",
 			YMFO::format_field_slug( $page, $option ),
 		)
 	));
+	// phpcs:enable
 }
